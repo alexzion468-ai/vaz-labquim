@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz de Química - Laboratório VAZ</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .lab-header {
+            background: #0097a7;
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+            font-size: 2em;
+            letter-spacing: 2px;
+            box-shadow: 0 2px 8px #00796b55;
+            position: relative;
+        }
+        .lab-header::after {
+            content: "VAZ";
+            position: absolute;
+            right: 30px;
+            top: 20px;
+            font-size: 1.2em;
+            background: #fff;
+            color: #0097a7;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            box-shadow: 0 2px 8px #00796b33;
+        }
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px #0097a755;
+            padding: 32px;
+            position: relative;
+        }
+        .timer {
+            font-size: 1.5em;
+            color: #d32f2f;
+            text-align: right;
+            margin-bottom: 10px;
+        }
+        .question {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        .answers {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .answers button {
+            background: #b2ebf2;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .answers button:hover {
+            background: #0097a7;
+            color: #fff;
+        }
+        .feedback {
+            margin-top: 20px;
+            font-size: 1em;
+            color: #d32f2f;
+            background: #ffebee;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+        }
+        .progress {
+            margin-bottom: 20px;
+            font-size: 1em;
+            color: #0097a7;
+        }
+        .difficulty {
+            font-size: 1em;
+            color: #00796b;
+            margin-bottom: 10px;
+        }
+        .lab-footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #0097a7;
+            font-size: 1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="lab-header">Quiz de Química - Laboratório</div>
+    <div class="container">
+        <div class="progress"></div>
+        <div class="difficulty"></div>
+        <div class="timer" id="timer">Tempo: 30s</div>
+        <div class="question" id="question"></div>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="lab-footer">Desenvolvido por VAZ • 2025</div>
+    <script>
+        // Questões: cada objeto tem pergunta, respostas, correta, explicação, dificuldade
+        const questions = [
+            // 10 fáceis
+            {
+                pergunta: "Qual é o símbolo químico da água?",
+                respostas: ["H2O", "O2", "CO2", "NaCl"],
+                correta: 0,
+                explicacao: "A água é composta por dois átomos de hidrogênio e um de oxigênio: H2O.",
+                dificuldade: "Fácil"
+            },
+            {
+                pergunta: "Qual elemento tem o símbolo 'Na'?",
+                respostas: ["Sódio", "Nitrogênio", "Níquel", "Neônio"],
+                correta: 0,
+                explicacao: "Na é o símbolo do sódio na tabela periódica.",
+                dificuldade: "Fácil"
+            },
+            {
+                pergunta: "Qual é o gás essencial para a respiração humana?",
+                respostas: ["Oxigênio", "Hidrogênio", "Nitrogênio", "Dióxido de carbono"],
+                correta: 0,
+                explicacao: "O oxigênio é fundamental para a respiração.",
+                dificuldade: "Fácil"
+            },
+            {
+                pergunta: "Qual é o estado físico da água a 100°C (ao nível do mar)?",
+                respostas: ["Gasoso", "Sólido", "Líquido", "Plasma"],
+                correta: 0,
+                explicacao: "A água entra em ebulição e passa para o estado gasoso a 100°C.",
+                dificuldade: "Fácil"
+            },
+            {
+                pergunta: "Qual é o símbolo químico do ouro?",
+                respostas: ["Au", "Ag", "Fe", "Pb"],
+                correta: 0,
+                explicacao: "Au é o símbolo do ouro.",
+                dificuldade: "Fácil"
+            },
+            {
+                pergunta: "Qual é o número atômico do carbono?",
+                respostas: ["6", "12", "8", "14"],
+                correta: 0,
+                explicacao: "O carbono tem número atômico 6.",
+                dificuldade: "Fácil"
+            },
+            {
+                pergunta: "Qual é o ácido presente no vinagre?",
+                respostas: ["Ácido acético", "Ácido clorídrico", "Ácido sulfúrico", "Ácido cítrico"],
+                correta: 0,
+                explicacao: "O vinagre contém ácido acético.",
+                dificuldade: "Fácil"
+            },
+            {
+                pergunta: "Qual elemento é essencial para a formação dos ossos?",
+                respostas: ["Cálcio", "Ferro", "Potássio", "Magnésio"],
+                correta: 0,
+                explicacao: "O cálcio é fundamental para ossos fortes.",
+                dificuldade: "Fácil"
+            },
+            {
+                pergunta: "Qual é o símbolo químico do ferro?",
+                respostas: ["Fe", "F", "Ir", "Fr"],
+                correta: 0,
+                explicacao: "Fe representa o ferro.",
+                dificuldade: "Fácil"
+            },
+            {
+                pergunta: "Qual é o principal gás do ar atmosférico?",
+                respostas: ["Nitrogênio", "Oxigênio", "Dióxido de carbono", "Hélio"],
+                correta: 0,
+                explicacao: "O nitrogênio compõe cerca de 78% do ar.",
+                dificuldade: "Fácil"
+            },
+            // 10 médias
+            {
+                pergunta: "Qual é a fórmula do sal de cozinha?",
+                respostas: ["NaCl", "KCl", "Na2SO4", "CaCl2"],
+                correta: 0,
+                explicacao: "O sal de cozinha é o cloreto de sódio: NaCl.",
+                dificuldade: "Média"
+            },
+            {
+                pergunta: "Qual é o pH neutro?",
+                respostas: ["7", "0", "14", "5"],
+                correta: 0,
+                explicacao: "O pH neutro é 7.",
+                dificuldade: "Média"
+            },
+            {
+                pergunta: "Qual elemento é líquido à temperatura ambiente?",
+                respostas: ["Mercúrio", "Ferro", "Cobre", "Alumínio"],
+                correta: 0,
+                explicacao: "O mercúrio é líquido à temperatura ambiente.",
+                dificuldade: "Média"
+            },
+            {
+                pergunta: "Qual é o nome do processo de separação de misturas baseado na diferença de pontos de ebulição?",
+                respostas: ["Destilação", "Filtração", "Decantação", "Centrifugação"],
+                correta: 0,
+                explicacao: "Destilação separa líquidos com diferentes pontos de ebulição.",
+                dificuldade: "Média"
+            },
+            {
+                pergunta: "Qual é o símbolo químico do chumbo?",
+                respostas: ["Pb", "Pt", "Pd", "Po"],
+                correta: 0,
+                explicacao: "Pb representa o chumbo.",
+                dificuldade: "Média"
+            },
+            {
+                pergunta: "Qual é o nome da reação entre um ácido e uma base?",
+                respostas: ["Neutralização", "Oxidação", "Redução", "Saponificação"],
+                correta: 0,
+                explicacao: "Neutralização ocorre entre ácido e base.",
+                dificuldade: "Média"
+            },
+            {
+                pergunta: "Qual é o gás liberado na reação de vinagre com bicarbonato de sódio?",
+                respostas: ["Dióxido de carbono", "Oxigênio", "Hidrogênio", "Nitrogênio"],
+                correta: 0,
+                explicacao: "A reação libera CO₂.",
+                dificuldade: "Média"
+            },
+            {
+                pergunta: "Qual é o nome do composto H2SO4?",
+                respostas: ["Ácido sulfúrico", "Ácido clorídrico", "Ácido nítrico", "Ácido acético"],
+                correta: 0,
+                explicacao: "H2SO4 é o ácido sulfúrico.",
+                dificuldade: "Média"
+            },
+            {
+                pergunta: "Qual é o nome do processo de passagem do estado sólido para o gasoso?",
+                respostas: ["Sublimação", "Fusão", "Condensação", "Evaporação"],
+                correta: 0,
+                explicacao: "Sublimação é a passagem direta do sólido para o gasoso.",
+                dificuldade: "Média"
+            },
+            {
+                pergunta: "Qual é o nome do composto responsável pelo sabor picante da pimenta?",
+                respostas: ["Capsaicina", "Cafeína", "Glutamato", "Sacarina"],
+                correta: 0,
+                explicacao: "A capsaicina causa o sabor picante.",
+                dificuldade: "Média"
+            },
+            // 10 difíceis
+            {
+                pergunta: "Qual é o nome da estrutura que representa a ligação entre átomos em uma molécula?",
+                respostas: ["Fórmula estrutural", "Fórmula molecular", "Fórmula empírica", "Fórmula percentual"],
+                correta: 0,
+                explicacao: "A fórmula estrutural mostra as ligações entre átomos.",
+                dificuldade: "Difícil"
+            },
+            {
+                pergunta: "Qual é o nome do processo de obtenção de ferro a partir do minério?",
+                respostas: ["Redução", "Oxidação", "Sublimação", "Neutralização"],
+                correta: 0,
+                explicacao: "O ferro é obtido por redução do minério.",
+                dificuldade: "Difícil"
+            },
+            {
+                pergunta: "Qual é o nome do composto orgânico com fórmula C2H5OH?",
+                respostas: ["Etanol", "Metanol", "Propanol", "Butanol"],
+                correta: 0,
+                explicacao: "C2H5OH é o etanol.",
+                dificuldade: "Difícil"
+            },
+            {
+                pergunta: "Qual é o nome do processo de separação de pigmentos por meio de papel?",
+                respostas: ["Cromatografia", "Destilação", "Filtração", "Decantação"],
+                correta: 0,
+                explicacao: "Cromatografia separa pigmentos usando papel.",
+                dificuldade: "Difícil"
+            },
+            {
+                pergunta: "Qual é o nome do composto responsável pelo aroma de limão?",
+                respostas: ["Limoneno", "Mentol", "Vanilina", "Eugenol"],
+                correta: 0,
+                explicacao: "O limoneno é responsável pelo aroma de limão.",
+                dificuldade: "Difícil"
+            },
+            {
+                pergunta: "Qual é o nome do processo de formação de polímeros?",
+                respostas: ["Polimerização", "Saponificação", "Neutralização", "Oxidação"],
+                correta: 0,
+                explicacao: "Polimerização forma polímeros.",
+                dificuldade: "Difícil"
+            },
+            {
+                pergunta: "Qual é o nome do composto que reage com ácidos para formar sal e água?",
+                respostas: ["Base", "Álcool", "Éster", "Aldeído"],
+                correta: 0,
+                explicacao: "Bases reagem com ácidos formando sal e água.",
+                dificuldade: "Difícil"
+            },
+            {
+                pergunta: "Qual é o nome do processo de obtenção de energia a partir da quebra de moléculas de glicose?",
+                respostas: ["Respiração celular", "Fotossíntese", "Fermentação", "Sublimação"],
+                correta: 0,
+                explicacao: "Respiração celular quebra glicose para obter energia.",
+                dificuldade: "Difícil"
+            },
+            {
+                pergunta: "Qual é o nome do composto que contém apenas carbono e hidrogênio?",
+                respostas: ["Hidrocarboneto", "Álcool", "Ácido", "Éster"],
+                correta: 0,
+                explicacao: "Hidrocarbonetos são compostos de carbono e hidrogênio.",
+                dificuldade: "Difícil"
+            },
+            {
+                pergunta: "Qual é o nome do processo de passagem do estado líquido para o sólido?",
+                respostas: ["Solidificação", "Fusão", "Sublimação", "Evaporação"],
+                correta: 0,
+                explicacao: "Solidificação é a passagem do líquido para o sólido.",
+                dificuldade: "Difícil"
+            }
+        ];
+
+        let current = 0;
+        let score = 0;
+        let timer = 30;
+        let interval;
+
+        function showQuestion() {
+            clearInterval(interval);
+            timer = 30;
+            document.getElementById('timer').textContent = `Tempo: ${timer}s`;
+            interval = setInterval(() => {
+                timer--;
+                document.getElementById('timer').textContent = `Tempo: ${timer}s`;
+                if (timer <= 0) {
+                    clearInterval(interval);
+                    showFeedback(false, true);
+                }
+            }, 1000);
+
+            const q = questions[current];
+            document.querySelector('.progress').textContent = `Questão ${current + 1} de 30`;
+            document.querySelector('.difficulty').textContent = `Dificuldade: ${q.dificuldade}`;
+            document.getElementById('question').textContent = q.pergunta;
+            const answersDiv = document.getElementById('answers');
+            answersDiv.innerHTML = '';
+            q.respostas.forEach((resp, idx) => {
+                const btn = document.createElement('button');
+                btn.textContent = resp;
+                btn.onclick = () => checkAnswer(idx);
+                answersDiv.appendChild(btn);
+            });
+            document.getElementById('feedback').style.display = 'none';
+        }
+
+        function checkAnswer(idx) {
+            clearInterval(interval);
+            const q = questions[current];
+            if (idx === q.correta) {
+                score++;
+                showFeedback(true);
+            } else {
+                showFeedback(false);
+            }
+        }
+
+        function showFeedback(correct, timeout = false) {
+            const q = questions[current];
+            const feedbackDiv = document.getElementById('feedback');
+            if (correct) {
+                feedbackDiv.textContent = "Correto! Parabéns!";
+                feedbackDiv.style.color = "#388e3c";
+                feedbackDiv.style.background = "#e8f5e9";
+            } else {
+                feedbackDiv.textContent = timeout ? 
+                    `Tempo esgotado! Explicação: ${q.explicacao}` :
+                    `Errado! Explicação: ${q.explicacao}`;
+                feedbackDiv.style.color = "#d32f2f";
+                feedbackDiv.style.background = "#ffebee";
+            }
+            feedbackDiv.style.display = 'block';
+            setTimeout(() => {
+                current++;
+                if (current < questions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 2500);
+        }
+
+        function showResult() {
+            document.querySelector('.progress').textContent = '';
+            document.querySelector('.difficulty').textContent = '';
+            document.getElementById('timer').textContent = '';
+            document.getElementById('question').textContent = `Quiz finalizado! Você acertou ${score} de 30 questões.`;
+            document.getElementById('answers').innerHTML = '';
+            document.getElementById('feedback').style.display = 'none';
+        }
+
+        showQuestion();
+    </script>
+</body>
+</html>
